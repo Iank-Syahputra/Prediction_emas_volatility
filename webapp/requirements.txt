@@ -1,0 +1,3 @@
+# Dependency web memakai versi yang sama dengan proyek utama.
+# File ini disediakan untuk kenyamanan jika hanya ingin menjalankan dashboard.
+-r ../requirements.txt

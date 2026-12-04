@@ -1,0 +1,136 @@
+horizon,model,actual_class,predicted_class,count
+H+1,LSTM,Rendah,Rendah,84
+H+1,LSTM,Rendah,Sedang,296
+H+1,LSTM,Rendah,Tinggi,2
+H+1,LSTM,Sedang,Rendah,28
+H+1,LSTM,Sedang,Sedang,213
+H+1,LSTM,Sedang,Tinggi,7
+H+1,LSTM,Tinggi,Rendah,12
+H+1,LSTM,Tinggi,Sedang,107
+H+1,LSTM,Tinggi,Tinggi,10
+H+1,Ridge,Rendah,Rendah,98
+H+1,Ridge,Rendah,Sedang,282
+H+1,Ridge,Rendah,Tinggi,2
+H+1,Ridge,Sedang,Rendah,37
+H+1,Ridge,Sedang,Sedang,204
+H+1,Ridge,Sedang,Tinggi,7
+H+1,Ridge,Tinggi,Rendah,20
+H+1,Ridge,Tinggi,Sedang,99
+H+1,Ridge,Tinggi,Tinggi,10
+H+1,Naive vol_20,Rendah,Rendah,53
+H+1,Naive vol_20,Rendah,Sedang,309
+H+1,Naive vol_20,Rendah,Tinggi,20
+H+1,Naive vol_20,Sedang,Rendah,10
+H+1,Naive vol_20,Sedang,Sedang,206
+H+1,Naive vol_20,Sedang,Tinggi,32
+H+1,Naive vol_20,Tinggi,Rendah,7
+H+1,Naive vol_20,Tinggi,Sedang,101
+H+1,Naive vol_20,Tinggi,Tinggi,21
+H+5,LSTM,Rendah,Rendah,253
+H+5,LSTM,Rendah,Sedang,148
+H+5,LSTM,Rendah,Tinggi,2
+H+5,LSTM,Sedang,Rendah,97
+H+5,LSTM,Sedang,Sedang,155
+H+5,LSTM,Sedang,Tinggi,12
+H+5,LSTM,Tinggi,Rendah,35
+H+5,LSTM,Tinggi,Sedang,34
+H+5,LSTM,Tinggi,Tinggi,23
+H+5,Ridge,Rendah,Rendah,217
+H+5,Ridge,Rendah,Sedang,179
+H+5,Ridge,Rendah,Tinggi,7
+H+5,Ridge,Sedang,Rendah,102
+H+5,Ridge,Sedang,Sedang,149
+H+5,Ridge,Sedang,Tinggi,13
+H+5,Ridge,Tinggi,Rendah,17
+H+5,Ridge,Tinggi,Sedang,49
+H+5,Ridge,Tinggi,Tinggi,26
+H+5,Naive vol_20,Rendah,Rendah,236
+H+5,Naive vol_20,Rendah,Sedang,150
+H+5,Naive vol_20,Rendah,Tinggi,17
+H+5,Naive vol_20,Sedang,Rendah,117
+H+5,Naive vol_20,Sedang,Sedang,131
+H+5,Naive vol_20,Sedang,Tinggi,16
+H+5,Naive vol_20,Tinggi,Rendah,32
+H+5,Naive vol_20,Tinggi,Sedang,32
+H+5,Naive vol_20,Tinggi,Tinggi,28
+H+7,LSTM,Rendah,Rendah,261
+H+7,LSTM,Rendah,Sedang,129
+H+7,LSTM,Rendah,Tinggi,0
+H+7,LSTM,Sedang,Rendah,92
+H+7,LSTM,Sedang,Sedang,173
+H+7,LSTM,Sedang,Tinggi,15
+H+7,LSTM,Tinggi,Rendah,40
+H+7,LSTM,Tinggi,Sedang,26
+H+7,LSTM,Tinggi,Tinggi,23
+H+7,Ridge,Rendah,Rendah,229
+H+7,Ridge,Rendah,Sedang,159
+H+7,Ridge,Rendah,Tinggi,2
+H+7,Ridge,Sedang,Rendah,86
+H+7,Ridge,Sedang,Sedang,172
+H+7,Ridge,Sedang,Tinggi,22
+H+7,Ridge,Tinggi,Rendah,21
+H+7,Ridge,Tinggi,Sedang,43
+H+7,Ridge,Tinggi,Tinggi,25
+H+7,Naive vol_20,Rendah,Rendah,253
+H+7,Naive vol_20,Rendah,Sedang,129
+H+7,Naive vol_20,Rendah,Tinggi,8
+H+7,Naive vol_20,Sedang,Rendah,107
+H+7,Naive vol_20,Sedang,Sedang,152
+H+7,Naive vol_20,Sedang,Tinggi,21
+H+7,Naive vol_20,Tinggi,Rendah,33
+H+7,Naive vol_20,Tinggi,Sedang,30
+H+7,Naive vol_20,Tinggi,Tinggi,26
+H+14,LSTM,Rendah,Rendah,240
+H+14,LSTM,Rendah,Sedang,172
+H+14,LSTM,Rendah,Tinggi,0
+H+14,LSTM,Sedang,Rendah,85
+H+14,LSTM,Sedang,Sedang,163
+H+14,LSTM,Sedang,Tinggi,19
+H+14,LSTM,Tinggi,Rendah,40
+H+14,LSTM,Tinggi,Sedang,17
+H+14,LSTM,Tinggi,Tinggi,23
+H+14,Ridge,Rendah,Rendah,249
+H+14,Ridge,Rendah,Sedang,158
+H+14,Ridge,Rendah,Tinggi,5
+H+14,Ridge,Sedang,Rendah,98
+H+14,Ridge,Sedang,Sedang,142
+H+14,Ridge,Sedang,Tinggi,27
+H+14,Ridge,Tinggi,Rendah,25
+H+14,Ridge,Tinggi,Sedang,33
+H+14,Ridge,Tinggi,Tinggi,22
+H+14,Naive vol_20,Rendah,Rendah,274
+H+14,Naive vol_20,Rendah,Sedang,129
+H+14,Naive vol_20,Rendah,Tinggi,9
+H+14,Naive vol_20,Sedang,Rendah,123
+H+14,Naive vol_20,Sedang,Sedang,121
+H+14,Naive vol_20,Sedang,Tinggi,23
+H+14,Naive vol_20,Tinggi,Rendah,36
+H+14,Naive vol_20,Tinggi,Sedang,21
+H+14,Naive vol_20,Tinggi,Tinggi,23
+H+30,LSTM,Rendah,Rendah,202
+H+30,LSTM,Rendah,Sedang,181
+H+30,LSTM,Rendah,Tinggi,0
+H+30,LSTM,Sedang,Rendah,125
+H+30,LSTM,Sedang,Sedang,184
+H+30,LSTM,Sedang,Tinggi,23
+H+30,LSTM,Tinggi,Rendah,2
+H+30,LSTM,Tinggi,Sedang,27
+H+30,LSTM,Tinggi,Tinggi,15
+H+30,Ridge,Rendah,Rendah,197
+H+30,Ridge,Rendah,Sedang,183
+H+30,Ridge,Rendah,Tinggi,3
+H+30,Ridge,Sedang,Rendah,120
+H+30,Ridge,Sedang,Sedang,189
+H+30,Ridge,Sedang,Tinggi,23
+H+30,Ridge,Tinggi,Rendah,8
+H+30,Ridge,Tinggi,Sedang,19
+H+30,Ridge,Tinggi,Tinggi,17
+H+30,Naive vol_20,Rendah,Rendah,247
+H+30,Naive vol_20,Rendah,Sedang,118
+H+30,Naive vol_20,Rendah,Tinggi,18
+H+30,Naive vol_20,Sedang,Rendah,160
+H+30,Naive vol_20,Sedang,Sedang,154
+H+30,Naive vol_20,Sedang,Tinggi,18
+H+30,Naive vol_20,Tinggi,Rendah,22
+H+30,Naive vol_20,Tinggi,Sedang,5
+H+30,Naive vol_20,Tinggi,Tinggi,17

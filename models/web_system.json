@@ -1,0 +1,186 @@
+{
+  "stage": "09_web_system_integration",
+  "status": "completed_pending_confirmation",
+  "application": {
+    "name": "Volatilitas Emas",
+    "framework": "Flask 3.1.3",
+    "entrypoint": "python -m webapp.app",
+    "default_url": "http://127.0.0.1:5000",
+    "pages": [
+      "/",
+      "/evaluasi",
+      "/tentang"
+    ],
+    "api": [
+      "/api/health",
+      "/api/meta",
+      "/api/predict",
+      "/api/history",
+      "/api/backtest",
+      "/api/metrics"
+    ]
+  },
+  "model_contract": {
+    "model": "MultiOutputLSTM",
+    "checkpoint": "models/lstm_multioutput.pt",
+    "lookback": 30,
+    "n_features": 20,
+    "horizons": [
+      1,
+      5,
+      7,
+      14,
+      30
+    ],
+    "feature_scaler": "models/feature_scaler.joblib",
+    "target_scaler": "models/target_scaler.joblib",
+    "risk_thresholds": "models/risk_thresholds.csv",
+    "retraining_in_web": false,
+    "tuning_in_web": false
+  },
+  "data_contract": {
+    "source": "data/processed/xauusd_daily_modeling.csv",
+    "inference_filter": "feature_ready and all 20 features non-null",
+    "sequence_policy": "last 30 rows inside one segment_id",
+    "last_available_endpoint": "2026-01-13"
+  },
+  "verification": {
+    "stage7_exact_match": {
+      "dates": [
+        "2025-08-01",
+        "2025-06-02",
+        "2022-08-24"
+      ],
+      "max_abs_diff": 6.691486835117e-10,
+      "tolerance": 1e-08
+    },
+    "smoke_checks": {
+      "total": 13,
+      "passed": 13
+    },
+    "unit_tests": {
+      "run": 10,
+      "failures": 0,
+      "errors": 0
+    },
+    "latest_prediction": {
+      "as_of_date": "2026-01-13",
+      "split": "unused",
+      "values_pct": {
+        "H+1": 0.9720833040773869,
+        "H+5": 1.1873813346028328,
+        "H+7": 1.167956367135048,
+        "H+14": 1.2464357540011406,
+        "H+30": 1.2415003031492233
+      },
+      "risk": {
+        "H+1": "Sedang",
+        "H+5": "Sedang",
+        "H+7": "Sedang",
+        "H+14": "Sedang",
+        "H+30": "Sedang"
+      }
+    }
+  },
+  "screenshots": [
+    "webapp/screenshots/dashboard.png",
+    "webapp/screenshots/evaluation.png",
+    "webapp/screenshots/about.png"
+  ],
+  "artifacts": {
+    "models\\lstm_multioutput.pt": {
+      "sha256": "53c5ba0121c606385eb6916ff63533b8ae987a6c1bfdba75c4110272bf0cbffe",
+      "size_bytes": 25580
+    },
+    "models\\feature_scaler.joblib": {
+      "sha256": "dcfd7803a73389b1837eb73ffa012fb2798a49f9abd5ee8874e27c85635b79b5",
+      "size_bytes": 1095
+    },
+    "models\\target_scaler.joblib": {
+      "sha256": "06f92e97ef54b0fd80805a87e69c60c4518829d96218aca1fa80dc32c226826a",
+      "size_bytes": 719
+    },
+    "models\\model_config.json": {
+      "sha256": "073b609af0e5fa2a29d168d9d7458ff5a722cc4261af9376263cd24efda78b73",
+      "size_bytes": 1431
+    },
+    "models\\risk_thresholds.csv": {
+      "sha256": "e3de787d3385338658330dbb49ab1637cf459cc6f390c97bc0d944a6bdb5f9bb",
+      "size_bytes": 625
+    },
+    "data\\processed\\xauusd_daily_modeling.csv": {
+      "sha256": "11ca8d6046b7a99ce7f5167050111e3d367e0f179e9d97e04c02d3019ab810c9",
+      "size_bytes": 3276550
+    },
+    "webapp\\app.py": {
+      "sha256": "d6c88edf635f8b9ca38fcb4c057e68479fa88cfc09f0fda7093fcae950eca773",
+      "size_bytes": 10889
+    },
+    "webapp\\model_service.py": {
+      "sha256": "d86d9b015b00e89b082a40837531d22d5ef6d4cf8066542198e2c77cd5d2e8b6",
+      "size_bytes": 27250
+    },
+    "webapp\\charts.py": {
+      "sha256": "9c88f095379ecd74dcf95ae2a46cde05b762847c313fbb96fd27215c030bd17c",
+      "size_bytes": 5268
+    },
+    "webapp\\templates\\base.html": {
+      "sha256": "bb544327ec5a6bf4bac35fca5b02b3ad08bde06baaf3d107b8bd970b52a78181",
+      "size_bytes": 2152
+    },
+    "webapp\\templates\\index.html": {
+      "sha256": "9fafe1b18dea003f87f52896c0d95318ef33983fa6f6e7a47e9dfbe9afb45534",
+      "size_bytes": 9190
+    },
+    "webapp\\templates\\evaluation.html": {
+      "sha256": "c7fadc58d4493da8e27dda88f1804c78098263fa5514d5e2e2b9f82db6da92a7",
+      "size_bytes": 7808
+    },
+    "webapp\\templates\\about.html": {
+      "sha256": "ca7b65dc32b2fbba98dc90c0f0e7d8a95ce168101bad9d1ab510014eb59c07e5",
+      "size_bytes": 6886
+    },
+    "webapp\\templates\\error.html": {
+      "sha256": "f8b59785b1e13d5253227e12bdd96cd634b1978ddcda1e96833bbf450357112b",
+      "size_bytes": 549
+    },
+    "webapp\\static\\style.css": {
+      "sha256": "ebae44a3c8ae7580eb9f611972339d270bb27b39c946abe7d06c2f45912dc9f5",
+      "size_bytes": 26738
+    },
+    "webapp\\static\\app.js": {
+      "sha256": "8ff3820096e22a845deff358dd8463076f80af1730c9c0ae8e24c6f5702c8d9f",
+      "size_bytes": 352
+    },
+    "webapp\\static\\favicon.svg": {
+      "sha256": "fd83d21bbb6aa796eae74a9a1e33da15f69c416917d447db3ed52028826663cd",
+      "size_bytes": 283
+    },
+    "webapp\\tests\\test_webapp.py": {
+      "sha256": "e65fa4f58343c07bdb48d2e58a577f2a97c379fbc28f6ac66bf5a0d5922101f2",
+      "size_bytes": 4278
+    },
+    "webapp\\README.md": {
+      "sha256": "ddce90cdf291434a939450e9bf5066a13d3656356a9746b754b17fef0da19a41",
+      "size_bytes": 3301
+    },
+    "webapp\\screenshots\\dashboard.png": {
+      "sha256": "b725c448bc2e772bfdb3f0addd92b48f60bbe93752312ff3be189c454cf62d4a",
+      "size_bytes": 615744
+    },
+    "webapp\\screenshots\\evaluation.png": {
+      "sha256": "4e95882b121ae33f82b9e82c6d83c25f852592cfd5a8674d6e66b2e7ef779efa",
+      "size_bytes": 467846
+    },
+    "webapp\\screenshots\\about.png": {
+      "sha256": "4f652183eba37f11d0a50f78d3c5cc7636d82a46460e31970d84f7c8b3ab0cfd",
+      "size_bytes": 467511
+    }
+  },
+  "limitations": [
+    "Predictions after 2025-08-01 are outside the evaluated test period.",
+    "High-risk recall remains low, especially for H+1.",
+    "Risk categories are ordinal interpretations, not loss probabilities.",
+    "The web application is a research dashboard, not a production trading system."
+  ]
+}

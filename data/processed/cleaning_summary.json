@@ -1,0 +1,30 @@
+{
+  "source_file": "XAU_USD_Gold_Price_Historical_Data_(2004-2026)\\XAU_1d_data.csv",
+  "raw_rows": 5531,
+  "clean_rows": 5531,
+  "date_start": "2004-06-11",
+  "date_end": "2026-01-30",
+  "abnormal_gaps": 2,
+  "segments": 3,
+  "invalid_returns": 3,
+  "target_valid_all": 5464,
+  "target_invalid_all": 67,
+  "target_valid_per_horizon": {
+    "h1": 5528,
+    "h5": 5516,
+    "h7": 5510,
+    "h14": 5496,
+    "h30": 5464
+  },
+  "last_valid_all_horizons": "2025-11-28",
+  "split_counts": {
+    "train": 3794,
+    "test": 821,
+    "validation": 789,
+    "unused": 67,
+    "purged": 60
+  },
+  "volume_regime_start": "2025-10-15",
+  "extreme_return_flagged": 17,
+  "output_file": "data\\processed\\xauusd_daily_clean.csv"
+}

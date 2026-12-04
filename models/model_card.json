@@ -1,0 +1,193 @@
+{
+  "stage": "06_model_development",
+  "status": "web_integrated_pending_confirmation",
+  "selected_config": "L30-H24-L1-D0.2",
+  "lookback": 30,
+  "train_sequences": 3734,
+  "validation_sequences": 760,
+  "validation_metrics": {
+    "H+1": {
+      "MAE": 0.004773849621415138,
+      "RMSE": 0.006555891130119562,
+      "MAE_pct": 0.4773849621415138,
+      "RMSE_pct": 0.6555891130119562
+    },
+    "H+5": {
+      "MAE": 0.0030835364013910294,
+      "RMSE": 0.0040410845540463924,
+      "MAE_pct": 0.30835364013910294,
+      "RMSE_pct": 0.40410845540463924
+    },
+    "H+7": {
+      "MAE": 0.002807672368362546,
+      "RMSE": 0.003715441795065999,
+      "MAE_pct": 0.2807672368362546,
+      "RMSE_pct": 0.3715441795065999
+    },
+    "H+14": {
+      "MAE": 0.002386613516137004,
+      "RMSE": 0.003384584793820977,
+      "MAE_pct": 0.2386613516137004,
+      "RMSE_pct": 0.3384584793820977
+    },
+    "H+30": {
+      "MAE": 0.002281913999468088,
+      "RMSE": 0.0031911497935652733,
+      "MAE_pct": 0.22819139994680882,
+      "RMSE_pct": 0.31911497935652733
+    }
+  },
+  "validation_mean": {
+    "MAE_pct": 0.3066717181354761,
+    "RMSE_pct": 0.4177630413323641
+  },
+  "baseline_comparison": {
+    "Naive vol_20_MAE": 17.652377565535332,
+    "Naive vol_20_RMSE": 16.862694751332857,
+    "Ridge_MAE": 2.4460533107327374,
+    "Ridge_RMSE": 0.8091697800417245
+  },
+  "test_used": false,
+  "limitations": [
+    "Test set is deliberately not evaluated in Stage 06.",
+    "Post-gap test segment cannot form a 30-step sequence because of feature warm-up.",
+    "Risk classification evaluation is deferred to Stage 08."
+  ],
+  "test_evaluation": {
+    "status": "confirmed",
+    "coverage_pct": 96.07594936708861,
+    "test_sequences": 759,
+    "mean_metrics": {
+      "LSTM": {
+        "MAE_pct": 0.2868375927209854,
+        "RMSE_pct": 0.37804280407726765
+      },
+      "Naive vol_20": {
+        "MAE_pct": 0.322309285402298,
+        "RMSE_pct": 0.4187237797304988
+      },
+      "Ridge": {
+        "MAE_pct": 0.2871905732899904,
+        "RMSE_pct": 0.3767823614180088
+      }
+    },
+    "improvement_vs_baseline": [
+      {
+        "Pembanding": "Naive vol_20",
+        "Metrik": "MAE",
+        "Baseline (%)": 0.322309285402298,
+        "LSTM (%)": 0.2868375927209854,
+        "Selisih LSTM - baseline (%)": -0.03547169268131256,
+        "Perbaikan relatif (%)": 11.005482711128762
+      },
+      {
+        "Pembanding": "Naive vol_20",
+        "Metrik": "RMSE",
+        "Baseline (%)": 0.4187237797304988,
+        "LSTM (%)": 0.37804280407726765,
+        "Selisih LSTM - baseline (%)": -0.040680975653231144,
+        "Perbaikan relatif (%)": 9.715468197056888
+      },
+      {
+        "Pembanding": "Ridge",
+        "Metrik": "MAE",
+        "Baseline (%)": 0.2871905732899904,
+        "LSTM (%)": 0.2868375927209854,
+        "Selisih LSTM - baseline (%)": -0.0003529805690050125,
+        "Perbaikan relatif (%)": 0.12290813203279854
+      },
+      {
+        "Pembanding": "Ridge",
+        "Metrik": "RMSE",
+        "Baseline (%)": 0.3767823614180088,
+        "LSTM (%)": 0.37804280407726765,
+        "Selisih LSTM - baseline (%)": 0.0012604426592588425,
+        "Perbaikan relatif (%)": -0.3345280427977587
+      }
+    ],
+    "test_training_used": false,
+    "limitations": [
+      "Test evaluation covers 759 of 790 model-ready test endpoints.",
+      "Two model-ready rows after the 2025 gap cannot form a 30-step sequence because feature warm-up is incomplete.",
+      "Test period 2022-2025 is calmer for H+5 through H+30 than training, so lower errors are partly a regime effect.",
+      "LSTM and Ridge differences are not statistically significant in the block bootstrap."
+    ]
+  },
+  "risk_interpretation": {
+    "status": "confirmed",
+    "threshold_policy": "train q50/q80 per horizon",
+    "test_sequences": 759,
+    "lstm_mean_macro_f1": 0.4690471554089445,
+    "lstm_mean_high_recall": 0.2428710874092374,
+    "calibration_adopted": false,
+    "limitations": [
+      "High-risk recall is low, especially for H+1, because LSTM predictions are smoother than actual volatility.",
+      "Test regime shift lowers the actual high-risk rate for H+30 to about 5.8% under fixed train thresholds.",
+      "Risk categories are ordinal interpretations, not probabilities of loss.",
+      "The post-2025 gap segment still has no 30-step sequence and is not represented in this evaluation."
+    ]
+  },
+  "web_system": {
+    "status": "completed_pending_confirmation",
+    "framework": "Flask 3.1.3",
+    "entrypoint": "python -m webapp.app",
+    "pages": [
+      "/",
+      "/evaluasi",
+      "/tentang"
+    ],
+    "api": [
+      "/api/health",
+      "/api/meta",
+      "/api/predict",
+      "/api/history",
+      "/api/backtest",
+      "/api/metrics"
+    ],
+    "verification": {
+      "stage7_exact_match": {
+        "dates": [
+          "2025-08-01",
+          "2025-06-02",
+          "2022-08-24"
+        ],
+        "max_abs_diff": 6.691486835117e-10,
+        "tolerance": 1e-08
+      },
+      "smoke_checks": {
+        "total": 13,
+        "passed": 13
+      },
+      "unit_tests": {
+        "run": 10,
+        "failures": 0,
+        "errors": 0
+      },
+      "latest_prediction": {
+        "as_of_date": "2026-01-13",
+        "split": "unused",
+        "values_pct": {
+          "H+1": 0.9720833040773869,
+          "H+5": 1.1873813346028328,
+          "H+7": 1.167956367135048,
+          "H+14": 1.2464357540011406,
+          "H+30": 1.2415003031492233
+        },
+        "risk": {
+          "H+1": "Sedang",
+          "H+5": "Sedang",
+          "H+7": "Sedang",
+          "H+14": "Sedang",
+          "H+30": "Sedang"
+        }
+      }
+    },
+    "manifest": "models/web_system.json",
+    "limitations": [
+      "Predictions after 2025-08-01 are outside the evaluated test period.",
+      "High-risk recall remains low, especially for H+1.",
+      "Risk categories are ordinal interpretations, not loss probabilities.",
+      "The web application is a research dashboard, not a production trading system."
+    ]
+  }
+}

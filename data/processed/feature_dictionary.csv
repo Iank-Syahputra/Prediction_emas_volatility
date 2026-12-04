@@ -1,0 +1,21 @@
+fitur,grup,formula,window,uses_future_data,catatan
+ret_0,Return,ln(Close_t / Close_{t-1}),1 hari,False,Return hari t; diketahui setelah penutupan.
+ret_lag_1,Return,ret_0 digeser 1 hari,1 hari,False,Return t-1.
+ret_lag_2,Return,ret_0 digeser 2 hari,2 hari,False,Return t-2.
+ret_lag_5,Return,ret_0 digeser 5 hari,5 hari,False,Return t-5.
+ret_lag_10,Return,ret_0 digeser 10 hari,10 hari,False,Return t-10.
+ret_lag_20,Return,ret_0 digeser 20 hari,20 hari,False,Return t-20.
+ret_lag_30,Return,ret_0 digeser 30 hari,30 hari,False,Return t-30.
+vol_5,Volatilitas,standar deviasi log return 5 hari (ddof=0),5 hari,False,Volatilitas jangka pendek.
+vol_10,Volatilitas,standar deviasi log return 10 hari (ddof=0),10 hari,False,Volatilitas jangka menengah-pendek.
+vol_20,Volatilitas,standar deviasi log return 20 hari (ddof=0),20 hari,False,Volatilitas sekitar satu bulan perdagangan.
+vol_30,Volatilitas,standar deviasi log return 30 hari (ddof=0),30 hari,False,Volatilitas sekitar horizon H+30.
+rv_20,Volatilitas,sqrt(rata-rata r^2) 20 hari,20 hari,False,Realized volatility; sangat berkorelasi dengan vol_20.
+downside_rv_20,Asimetri,"sqrt(rata-rata min(r, 0)^2) 20 hari",20 hari,False,Volatilitas dari return negatif.
+return_skew_20,Asimetri,skewness log return 20 hari,20 hari,False,Kemiringan distribusi return jangka pendek.
+high_low_range,Range,(High - Low) / Close,1 hari,False,Range intraday relatif terhadap harga penutupan.
+atr_14,Range,rata-rata true range 14 hari / Close,14 hari,False,Average True Range yang dinormalisasi.
+volume_rel_20,Volume,Volume / median Volume 20 hari,20 hari,False,Volume relatif; mengurangi pengaruh perubahan level volume.
+log_volume_change,Volume,ln(Volume_t / Volume_{t-1}),1 hari,False,Perubahan volume harian.
+ma_ratio_20,Tren,Close / rata-rata Close 20 hari - 1,20 hari,False,Posisi harga terhadap moving average.
+drawdown_30,Tren,Close / maksimum Close 30 hari - 1,30 hari,False,Jarak dari puncak 30 hari.

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Volatilitas Emas{% endblock %}
+
+{% block content %}
+<section class="shell section narrow">
+  <div class="panel error-panel">
+    <p class="eyebrow">Permintaan tidak dapat diproses</p>
+    <h1>{{ title }}</h1>
+    <p class="lede">{{ message }}</p>
+    <div class="error-actions">
+      <a class="btn btn-primary" href="{{ url_for('index') }}">Kembali ke dashboard</a>
+      <a class="btn btn-ghost" href="{{ url_for('about') }}">Baca panduan</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Volatilitas Emas{% endblock %}
+
+{% block content %}
+<section class="hero shell">
+  <div class="hero-copy">
+    <p class="eyebrow">Dashboard prediksi</p>
+    <h1>Volatilitas emas,<br><em>dibaca per horizon.</em></h1>
+    <p class="lede">
+      Estimasi <em>dailyized forward realized volatility</em> XAU/USD untuk lima horizon.
+      Angka yang ditampilkan adalah besaran fluktuasi, bukan arah harga.
+    </p>
+    <div class="hero-meta" aria-label="Ringkasan model">
+      <span class="pill pill-gold">Multi-output LSTM</span>
+      <span class="pill">Lookback 30 hari</span>
+      <span class="pill">5 horizon</span>
+    </div>
+  </div>
+
+  <aside class="asof-card" aria-label="Data terakhir dalam sequence">
+    <p class="asof-label">Data terakhir dalam sequence</p>
+    <p class="asof-date">{{ result.as_of_date|date_id }}</p>
+    <div class="asof-grid">
+      <div>
+        <span>Penutupan</span>
+        <strong>${{ result.market.close|num(2) }}</strong>
+      </div>
+      <div>
+        <span>Perubahan harian</span>
+        <strong class="{{ 'positive' if result.market.daily_change_pct >= 0 else 'negative' }}">{{ result.market.daily_change_pct|num(2) }}%</strong>
+      </div>
+      <div>
+        <span>Volatilitas 20 hari</span>
+        <strong>{{ result.market.vol_20_pct|num(2) }}%</strong>
+      </div>
+      <div>
+        <span>Segmen data</span>
+        <strong>{{ result.segment_id }}</strong>
+      </div>
+    </div>
+    <p class="asof-foot">Sequence {{ result.lookback.start|date_id('short') }} – {{ result.lookback.end|date_id('short') }}</p>
+  </aside>
+</section>
+
+<section class="shell control-row">
+  <form class="date-form" method="get" action="{{ url_for('index') }}">
+    <label for="date">Tanggal analisis</label>
+    <div class="date-controls">
+      <input type="date" id="date" name="date" value="{{ form_date }}" min="{{ min_date }}" max="{{ max_date }}">
+      <button type="submit" class="btn btn-primary">Hitung prediksi</button>
+    </div>
+    <p class="form-hint">
+      Tersedia {{ min_date|date_id }} – {{ max_date|date_id }}. Tanggal tanpa 30 observasi siap fitur akan disesuaikan ke data terdekat.
+    </p>
+  </form>
+  <div class="quick-links" aria-label="Pilihan tanggal cepat">
+    <a class="btn btn-ghost" href="{{ url_for('index', date=latest_date) }}">Data terbaru</a>
+    <a class="btn btn-ghost" href="{{ url_for('index', date=test_end) }}">Akhir test</a>
+    <a class="btn btn-ghost" href="{{ url_for('evaluation') }}">Lihat evaluasi</a>
+  </div>
+</section>
+
+{% for notice in notices %}
+<div class="shell">
+  <div class="notice {{ notice.tone }}">{{ notice.text }}</div>
+</div>
+{% endfor %}
+
+<section class="shell section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">Estimasi lima horizon</p>
+      <h2>Volatilitas yang diperkirakan</h2>
+    </div>
+    <p class="section-note">
+      Kategori mengikuti ambang q50/q80 data training. Kategori bukan probabilitas kerugian.
+    </p>
+  </div>
+
+  <div class="prediction-grid">
+    {% for item in result.horizons %}
+    <article class="prediction-card risk-{{ item.risk_key }}"
+             style="--q50: {{ '%.2f'|format(item.q50_pos) }}%; --q80: {{ '%.2f'|format(item.q80_pos) }}%; --value: {{ '%.2f'|format(item.value_pos) }}%; --delay: {{ loop.index0 * 55 }}ms;">
+      <div class="card-top">
+        <span class="horizon">H+{{ item.horizon }}</span>
+        <span class="risk-badge">{{ item.risk_label }}</span>
+      </div>
+      <p class="card-caption">{{ item.caption }}</p>
+      <p class="prediction-value">{{ item.value_pct|num(2) }}<span>%</span></p>
+      <div class="threshold-track" role="img" aria-label="Posisi estimasi terhadap ambang rendah, sedang, dan tinggi"></div>
+      <div class="card-foot">
+        <span>q50 {{ item.q50_pct|num(3) }}%</span>
+        <span>q80 {{ item.q80_pct|num(3) }}%</span>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="shell section">
+  <div class="summary-band">
+    <div>
+      <span>Rata-rata estimasi</span>
+      <strong>{{ result.summary.mean_estimate_pct|num(2) }}%</strong>
+    </div>
+    <div>
+      <span>Estimasi tertinggi</span>
+      <strong>H+{{ result.summary.highest_horizon }} · {{ result.summary.highest_value_pct|num(2) }}%</strong>
+    </div>
+    <div>
+      <span>Kategori tertinggi</span>
+      <strong class="risk-text-{{ result.summary.max_risk_id }}">{{ result.summary.max_risk_label }}</strong>
+    </div>
+    <div>
+      <span>Tren H+1 → H+30</span>
+      <strong class="trend-{{ result.summary.trend }}">{{ result.summary.trend_label }}</strong>
+    </div>
+  </div>
+</section>
+
+<section class="shell section two-col">
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Konteks pasar</p>
+        <h2>Kondisi hingga {{ result.as_of_date|date_id }}</h2>
+      </div>
+    </div>
+    <table class="data-table compact">
+      <tbody>
+        <tr><th>Harga penutupan</th><td>${{ result.market.close|num(2) }}</td></tr>
+        <tr><th>Perubahan harian (log return)</th><td class="{{ 'positive' if result.market.daily_change_pct >= 0 else 'negative' }}">{{ result.market.daily_change_pct|num(2) }}%</td></tr>
+        <tr><th>Volatilitas 5 hari</th><td>{{ result.market.vol_5_pct|num(2) }}%</td></tr>
+        <tr><th>Volatilitas 20 hari</th><td>{{ result.market.vol_20_pct|num(2) }}%</td></tr>
+        <tr><th>Volatilitas 30 hari</th><td>{{ result.market.vol_30_pct|num(2) }}%</td></tr>
+        <tr><th>ATR 14 hari</th><td>{{ result.market.atr_14_pct|num(2) }}%</td></tr>
+        <tr><th>High–low range</th><td>{{ result.market.high_low_range_pct|num(2) }}%</td></tr>
+        <tr><th>Drawdown 30 hari</th><td class="{{ 'negative' if result.market.drawdown_30_pct < 0 else 'positive' }}">{{ result.market.drawdown_30_pct|num(2) }}%</td></tr>
+        <tr><th>Volume relatif 20 hari</th><td>{{ result.market.volume_rel_20|num(2) }}×</td></tr>
+        <tr><th>Volume</th><td>{{ result.market.volume|num(0) }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel prose">
+    <p class="eyebrow">Cara membaca</p>
+    <h2>Tiga hal yang perlu dijaga</h2>
+    <ol class="reading-list">
+      <li>
+        <strong>Nilai adalah estimasi, bukan kepastian.</strong>
+        Model memperkirakan besaran fluktuasi dari pola 30 hari terakhir. Nilai aktual bisa berbeda, terutama saat rezim pasar berubah.
+      </li>
+      <li>
+        <strong>H+1 paling noisy.</strong>
+        Volatilitas harian paling sulit diprediksi. Recall kategori Tinggi H+1 hanya sekitar 7,8%, jadi jangan jadikan satu-satunya alarm.
+      </li>
+      <li>
+        <strong>Kategori bersifat ordinal.</strong>
+        Rendah, Sedang, dan Tinggi adalah urutan risiko relatif terhadap ambang training. Kategori bukan peluang kerugian.
+      </li>
+    </ol>
+    <a class="text-link" href="{{ url_for('about') }}">Baca metodologi dan batasan →</a>
+  </div>
+</section>
+
+<section class="shell section">
+  <div class="panel chart-panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Jejak data</p>
+        <h2>Volatilitas realized 20 hari</h2>
+      </div>
+      <p class="section-note">{{ history.points|length }} observasi terakhir pada segmen yang sama.</p>
+    </div>
+    <div class="chart-wrap">{{ volatility_chart }}</div>
+    <div class="chart-legend">
+      <span><i style="background:#2f6f8f"></i> vol_20 · deviasi standar return harian</span>
+    </div>
+  </div>
+</section>
+
+<section class="shell section">
+  <div class="panel chart-panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Jejak data</p>
+        <h2>Harga penutupan emas</h2>
+      </div>
+      <p class="section-note">USD per troy ounce, sequence terpilih.</p>
+    </div>
+    <div class="chart-wrap">{{ close_chart }}</div>
+    <div class="chart-legend">
+      <span><i style="background:#9b7a2f"></i> Close · harga penutupan harian</span>
+    </div>
+  </div>
+</section>
+
+<section class="shell section">
+  <div class="quality-strip">
+    <div>
+      <span>MAE test LSTM</span>
+      <strong>{{ metrics.lstm_mean.mae_pct|num(3) }}%</strong>
+      <small>rata-rata lima horizon</small>
+    </div>
+    <div>
+      <span>RMSE test LSTM</span>
+      <strong>{{ metrics.lstm_mean.rmse_pct|num(3) }}%</strong>
+      <small>rata-rata lima horizon</small>
+    </div>
+    <div>
+      <span>Cakupan evaluasi</span>
+      <strong>{{ metrics.coverage.coverage_pct|num(1) }}%</strong>
+      <small>{{ metrics.coverage.test_sequences }} dari {{ metrics.coverage.test_model_ready }} endpoint test</small>
+    </div>
+    <div>
+      <span>Perbaikan vs naive</span>
+      <strong>+{{ metrics.improvement.MAE|num(1) }}%</strong>
+      <small>MAE relatif</small>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('evaluation') }}">Buka evaluasi model</a>
+  </div>
+</section>
+
+<section class="shell section">
+  <div class="callout">
+    <strong>Catatan penting.</strong>
+    Sistem ini tidak memprediksi arah harga dan tidak memberikan sinyal beli atau jual.
+    Gunakan nilai numerik sebagai bahan analisis, bukan sebagai dasar tunggal keputusan investasi.
+  </div>
+</section>
+{% endblock %}

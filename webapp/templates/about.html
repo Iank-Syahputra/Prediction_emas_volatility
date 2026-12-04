@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Tentang & Metodologi · Volatilitas Emas{% endblock %}
+
+{% block content %}
+<section class="page-head shell">
+  <p class="eyebrow">Tentang sistem</p>
+  <h1>Volatilitas sebagai ukuran risiko, bukan ramalan arah harga.</h1>
+  <p class="lede">
+    Sistem ini memakai multi-output LSTM untuk memperkirakan <em>dailyized forward realized volatility</em>
+    XAU/USD pada lima horizon. Nilai numerik adalah output utama; kategori risiko adalah interpretasi sekunder.
+  </p>
+  <div class="hero-meta">
+    <span class="pill pill-gold">20 fitur</span>
+    <span class="pill">Lookback {{ model_info.lookback }} hari</span>
+    <span class="pill">Hidden {{ model_info.hidden_size }}</span>
+    <span class="pill">{{ model_info.num_layers }} layer LSTM</span>
+  </div>
+</section>
+
+<section class="shell section narrow">
+  <div class="panel prose">
+    <p class="eyebrow">Apa yang diukur</p>
+    <h2>Target prediksi</h2>
+    <p>
+      Untuk horizon <em>h</em>, target didefinisikan sebagai akar rata-rata return kuadrat selama
+      <em>h</em> hari perdagangan ke depan:
+    </p>
+    <div class="formula">Y<sub>t,h</sub> = √( (1/h) · Σ<sub>i=1..h</sub> r<sub>t+i</sub><sup>2</sup> )</div>
+    <p>
+      Dengan <em>r</em> adalah log return harian. Nilai disimpan dalam desimal dan ditampilkan
+      sebagai persentase. H+1 secara matematis sama dengan magnitudo return satu hari ke depan,
+      sehingga paling noisy. H+30 adalah rata-rata return kuadrat 30 hari dan lebih halus.
+    </p>
+    <p>
+      Model tidak memakai level harga mentah sebagai input. Input adalah 20 fitur return, volatilitas,
+      range, volume, dan tren yang semuanya dihitung dari informasi sampai waktu prediksi.
+    </p>
+  </div>
+</section>
+
+<section class="shell section two-col">
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Arsitektur</p>
+        <h2>Konfigurasi model</h2>
+      </div>
+    </div>
+    <table class="data-table compact">
+      <tbody>
+        <tr><th>Model</th><td>{{ model_info.name }}</td></tr>
+        <tr><th>Framework</th><td>{{ model_info.framework }}</td></tr>
+        <tr><th>Lookback</th><td>{{ model_info.lookback }} hari perdagangan</td></tr>
+        <tr><th>Fitur input</th><td>{{ model_info.n_features }}</td></tr>
+        <tr><th>Target output</th><td>{{ model_info.n_targets }}</td></tr>
+        <tr><th>Hidden size</th><td>{{ model_info.hidden_size }}</td></tr>
+        <tr><th>Lapisan LSTM</th><td>{{ model_info.num_layers }}</td></tr>
+        <tr><th>Dropout</th><td>{{ model_info.dropout }}</td></tr>
+        <tr><th>Horizon</th><td>{% for horizon in model_info.horizons %}H+{{ horizon }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Ambang risiko</p>
+        <h2>Kategori dari data training</h2>
+      </div>
+    </div>
+    <table class="data-table compact">
+      <thead>
+        <tr><th>Horizon</th><th>q50 (%)</th><th>q80 (%)</th></tr>
+      </thead>
+      <tbody>
+        {% for row in thresholds %}
+        <tr>
+          <td><strong>{{ row.horizon }}</strong></td>
+          <td>{{ row.q50_pct|num(3) }}%</td>
+          <td>{{ row.q80_pct|num(3) }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="table-note">
+      Rendah: nilai ≤ q50. Sedang: q50 &lt; nilai ≤ q80. Tinggi: nilai &gt; q80.
+      Ambang yang sama dipakai untuk aktual dan prediksi.
+    </p>
+  </div>
+</section>
+
+<section class="shell section narrow">
+  <div class="panel prose">
+    <p class="eyebrow">Kontrak inferensi</p>
+    <h2>Bagaimana satu prediksi dibentuk</h2>
+    <ol class="reading-list numbered">
+      <li>Ambil 30 baris harian terakhir yang fiturnya lengkap dalam satu segmen data.</li>
+      <li>Terapkan <code>feature_scaler</code> yang di-fit pada training ke 20 fitur tersebut.</li>
+      <li>Jalankan checkpoint LSTM yang sudah dikunci; tidak ada retraining di web.</li>
+      <li>Inverse-transform lima output dengan <code>target_scaler</code>, lalu clip pada nilai minimum nol.</li>
+      <li>Bandingkan setiap nilai dengan q50/q80 training untuk memberi kategori risiko.</li>
+    </ol>
+    <p>
+      Sequence tidak boleh melintasi gap abnormal. Jika tanggal yang diminta tidak memiliki 30 observasi
+      siap fitur, sistem mundur ke endpoint valid terdekat dan menampilkan tanggal yang benar-benar dipakai.
+    </p>
+  </div>
+</section>
+
+<section class="shell section narrow">
+  <div class="panel prose">
+    <p class="eyebrow">Batasan</p>
+    <h2>Yang tidak boleh disimpulkan</h2>
+    <ul class="plain-list">
+      <li><strong>Bukan arah harga.</strong> Nilai tinggi berarti fluktuasi diperkirakan besar, bukan harga akan naik atau turun.</li>
+      <li><strong>Bukan probabilitas kerugian.</strong> Kategori Tinggi tidak berarti peluang rugi tertentu.</li>
+      <li><strong>Bukan sinyal trading.</strong> Tidak ada rekomendasi beli, jual, atau ukuran posisi.</li>
+      <li><strong>Recall tinggi terbatas.</strong> Terutama H+1, banyak periode berisiko tinggi yang terlewat.</li>
+      <li><strong>Di luar cakupan evaluasi.</strong> Prediksi setelah 1 Agustus 2025 belum diuji dengan ground truth.</li>
+      <li><strong>Regime shift.</strong> Performa dapat berubah jika karakter pasar berbeda dari periode training dan test.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="shell section two-col">
+  <div class="panel prose">
+    <p class="eyebrow">API</p>
+    <h2>Endpoint JSON</h2>
+    <p>API dipakai oleh dashboard dan dapat dipanggil sistem lain.</p>
+    <pre class="code-block"><code>GET  /api/health
+GET  /api/meta
+GET  /api/predict?date=2026-01-13
+POST /api/predict   {"date": "2026-01-13"}
+GET  /api/history?days=240
+GET  /api/backtest?horizon=30
+GET  /api/metrics</code></pre>
+    <p class="table-note">Semua respons prediksi menyertakan tanggal as-of, nilai lima horizon, kategori, dan konteks evaluasi.</p>
+  </div>
+
+  <div class="panel prose">
+    <p class="eyebrow">Menjalankan</p>
+    <h2>Server lokal</h2>
+    <p>Dari folder proyek, jalankan:</p>
+    <pre class="code-block"><code>python -m webapp.app</code></pre>
+    <p>Lalu buka <code>http://127.0.0.1:5000</code>. Port dapat diubah melalui environment variable <code>PORT</code>.</p>
+    <p class="table-note">
+      Aplikasi membutuhkan artefak di <code>models/</code> dan tabel modeling di
+      <code>data/processed/</code>. Tidak ada dependensi chart eksternal; grafik dirender sebagai SVG.
+    </p>
+  </div>
+</section>
+
+<section class="shell section">
+  <div class="callout">
+    <strong>Penggunaan yang tepat.</strong>
+    Gunakan dashboard untuk memahami besaran risiko relatif dan membandingkan horizon.
+    Jangan gunakan satu angka atau satu kategori sebagai dasar tunggal keputusan investasi.
+  </div>
+</section>
+{% endblock %}

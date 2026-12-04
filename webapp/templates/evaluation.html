@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Evaluasi Model · Volatilitas Emas{% endblock %}
+
+{% block content %}
+<section class="page-head shell">
+  <p class="eyebrow">Bukti evaluasi</p>
+  <h1>Model dinilai pada data yang tidak dipakai melatih.</h1>
+  <p class="lede">
+    Seluruh angka di halaman ini berasal dari test period 2022–2025. Model, scaler, dan ambang
+    risiko dikunci sebelum test dibuka. Tidak ada retraining atau tuning pada halaman web.
+  </p>
+  <div class="hero-meta">
+    <span class="pill pill-gold">759 sequence test</span>
+    <span class="pill">5 horizon</span>
+    <span class="pill">LSTM · Ridge · Naive</span>
+  </div>
+</section>
+
+<section class="shell section">
+  <div class="stat-grid">
+    <div class="stat-card">
+      <span>MAE rata-rata LSTM</span>
+      <strong>{{ metrics.lstm_mean.mae_pct|num(3) }}%</strong>
+      <small>test · lima horizon</small>
+    </div>
+    <div class="stat-card">
+      <span>RMSE rata-rata LSTM</span>
+      <strong>{{ metrics.lstm_mean.rmse_pct|num(3) }}%</strong>
+      <small>test · lima horizon</small>
+    </div>
+    <div class="stat-card">
+      <span>Cakupan prediksi</span>
+      <strong>{{ metrics.coverage.coverage_pct|num(1) }}%</strong>
+      <small>{{ metrics.coverage.test_sequences }} / {{ metrics.coverage.test_model_ready }} endpoint</small>
+    </div>
+    <div class="stat-card">
+      <span>Perbaikan MAE vs naive</span>
+      <strong>+{{ metrics.improvement.MAE|num(1) }}%</strong>
+      <small>relatif terhadap naive vol_20</small>
+    </div>
+  </div>
+</section>
+
+<section class="shell section">
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Akurasi numerik</p>
+        <h2>Metrik per horizon</h2>
+      </div>
+      <p class="section-note">Semakin kecil MAE dan RMSE, semakin baik. Satuan adalah persentase volatilitas harian.</p>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th rowspan="2">Horizon</th>
+            {% for model in metrics.models %}
+            <th colspan="2" class="group-head">{{ model.label }}</th>
+            {% endfor %}
+          </tr>
+          <tr>
+            {% for model in metrics.models %}
+            <th>MAE</th>
+            <th>RMSE</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in metrics.per_horizon %}
+          <tr>
+            <td><strong>{{ row.horizon }}</strong></td>
+            {% for model in metrics.models %}
+            <td>{{ row[model.key ~ '_mae']|num(3) }}%</td>
+            <td>{{ row[model.key ~ '_rmse']|num(3) }}%</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">
+      LSTM dan Ridge sangat berdekatan. Perbedaan keduanya tidak signifikan pada block bootstrap;
+      LSTM unggul jelas terhadap naive pada MAE dan RMSE.
+    </p>
+  </div>
+</section>
+
+<section class="shell section">
+  <div class="panel chart-panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Perbandingan aktual</p>
+        <h2>LSTM H+30 pada periode test</h2>
+      </div>
+      <p class="section-note">MAE H+30: {{ backtest.mae_pct|num(3) }}% · {{ backtest.n }} observasi</p>
+    </div>
+    <div class="chart-wrap">{{ backtest_chart }}</div>
+    <div class="chart-legend">
+      <span><i class="legend-line dashed" style="--legend-color:#8a6d3b"></i> Aktual · {{ backtest.last.actual_pct|num(2) }}%</span>
+      <span><i class="legend-line" style="--legend-color:#b23b3b"></i> Prediksi LSTM · {{ backtest.last.predicted_pct|num(2) }}%</span>
+      <span class="legend-note">{{ backtest.start|date_id('short') }} – {{ backtest.end|date_id('short') }}</span>
+    </div>
+  </div>
+</section>
+
+<section class="shell section">
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Kategori risiko</p>
+        <h2>Kinerja kategori LSTM</h2>
+      </div>
+      <p class="section-note">Ambang q50/q80 training. Kategori tinggi adalah kelas yang paling penting untuk deteksi dini.</p>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Horizon</th>
+            <th>Macro F1</th>
+            <th>High recall</th>
+            <th>High precision</th>
+            <th>Adjacent accuracy</th>
+            <th>Aktual tinggi</th>
+            <th>Prediksi tinggi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in metrics.risk_rows %}
+          <tr>
+            <td><strong>{{ row.horizon }}</strong></td>
+            <td>
+              <div class="metric-cell">
+                <span class="metric-bar"><i style="width: {{ '%.1f'|format(row.macro_f1 * 100) }}%"></i></span>
+                <span>{{ row.macro_f1|num(3) }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="metric-cell">
+                <span class="metric-bar {{ 'is-warning' if row.high_recall < 0.35 else '' }}"><i style="width: {{ '%.1f'|format(row.high_recall * 100) }}%"></i></span>
+                <span>{{ (row.high_recall * 100)|num(1) }}%</span>
+              </div>
+            </td>
+            <td>{{ (row.high_precision * 100)|num(1) }}%</td>
+            <td>{{ (row.adjacent_accuracy * 100)|num(1) }}%</td>
+            <td>{{ (row.actual_high_rate * 100)|num(1) }}%</td>
+            <td>{{ (row.predicted_high_rate * 100)|num(1) }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">
+      Recall tinggi yang rendah berarti banyak periode berisiko tinggi terlewat. H+1 adalah titik terlemah:
+      hanya 7,8% aktual Tinggi yang berhasil ditangkap. H+30 lebih baik secara ordinal, tetapi tetap
+      tidak boleh dibaca sebagai alarm pasti.
+    </p>
+  </div>
+</section>
+
+<section class="shell section two-col">
+  <div class="panel prose">
+    <p class="eyebrow">Catatan metodologis</p>
+    <h2>Mengapa hasilnya harus dibaca hati-hati</h2>
+    <ul class="plain-list">
+      <li><strong>Regime shift.</strong> Test H+30 lebih tenang daripada training. Tingkat kategori Tinggi aktual turun dari 20% menjadi sekitar 5,8%.</li>
+      <li><strong>Kelas tidak seimbang.</strong> Accuracy exact mudah terlihat rendah ketika model memilih kelas mayoritas, sehingga macro F1 dan recall lebih informatif.</li>
+      <li><strong>LSTM vs Ridge.</strong> Perbedaan MAE dan RMSE sangat kecil dan tidak stabil secara statistik.</li>
+      <li><strong>Di luar cakupan.</strong> Prediksi setelah 1 Agustus 2025 belum memiliki ground truth dan belum diuji pada rezim tersebut.</li>
+    </ul>
+  </div>
+  <div class="panel prose">
+    <p class="eyebrow">Keputusan yang dipertahankan</p>
+    <h2>Ambang tidak dikalibrasi ulang dari test</h2>
+    <p>
+      Audit ambang dilakukan hanya pada validation. Alternatif kalibrasi menaikkan recall tetapi
+      menurunkan precision dan menambah false alarm secara besar. Tidak ada alternatif yang
+      konsisten lebih baik, sehingga ambang q50/q80 training tetap dipakai.
+    </p>
+    <div class="mini-facts">
+      <div><span>Evaluasi kalibrasi</span><strong>Validation-only</strong></div>
+      <div><span>Ambang final</span><strong>q50 / q80 train</strong></div>
+      <div><span>Test untuk tuning</span><strong>Tidak</strong></div>
+    </div>
+    <a class="text-link" href="{{ url_for('about') }}">Lihat kontrak inferensi →</a>
+  </div>
+</section>
+
+<section class="shell section">
+  <div class="callout">
+    <strong>Batas interpretasi.</strong>
+    Angka evaluasi berlaku untuk periode dan rezim data yang diuji. Performa dapat berubah ketika
+    kondisi pasar bergeser. Kategori risiko adalah ringkasan ordinal, bukan probabilitas kerugian.
+  </div>
+</section>
+{% endblock %}

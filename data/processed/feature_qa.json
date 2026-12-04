@@ -1,0 +1,261 @@
+{
+  "source_file": "data\\processed\\xauusd_daily_clean.csv",
+  "output_file": "data\\processed\\xauusd_daily_modeling.csv",
+  "rows": 5531,
+  "columns": 40,
+  "features": [
+    "ret_0",
+    "ret_lag_1",
+    "ret_lag_2",
+    "ret_lag_5",
+    "ret_lag_10",
+    "ret_lag_20",
+    "ret_lag_30",
+    "vol_5",
+    "vol_10",
+    "vol_20",
+    "vol_30",
+    "rv_20",
+    "downside_rv_20",
+    "return_skew_20",
+    "high_low_range",
+    "atr_14",
+    "volume_rel_20",
+    "log_volume_change",
+    "ma_ratio_20",
+    "drawdown_30"
+  ],
+  "feature_groups": {
+    "Return": [
+      "ret_0",
+      "ret_lag_1",
+      "ret_lag_2",
+      "ret_lag_5",
+      "ret_lag_10",
+      "ret_lag_20",
+      "ret_lag_30"
+    ],
+    "Volatilitas": [
+      "vol_5",
+      "vol_10",
+      "vol_20",
+      "vol_30",
+      "rv_20"
+    ],
+    "Asimetri": [
+      "downside_rv_20",
+      "return_skew_20"
+    ],
+    "Range": [
+      "high_low_range",
+      "atr_14"
+    ],
+    "Volume": [
+      "volume_rel_20",
+      "log_volume_change"
+    ],
+    "Tren": [
+      "ma_ratio_20",
+      "drawdown_30"
+    ]
+  },
+  "split_counts": {
+    "train": 3794,
+    "test": 821,
+    "validation": 789,
+    "unused": 67,
+    "purged": 60
+  },
+  "feature_ready_counts": {
+    "purged": 60,
+    "test": 790,
+    "train": 3763,
+    "unused": 60,
+    "validation": 789
+  },
+  "model_ready_counts": {
+    "purged": 60,
+    "test": 790,
+    "train": 3763,
+    "unused": 0,
+    "validation": 789
+  },
+  "feature_ready_ranges": {
+    "train": {
+      "n": 3763,
+      "start": "2004-07-27",
+      "end": "2019-03-29"
+    },
+    "validation": {
+      "n": 789,
+      "start": "2019-05-14",
+      "end": "2022-06-01"
+    },
+    "test": {
+      "n": 790,
+      "start": "2022-07-14",
+      "end": "2025-11-28"
+    }
+  },
+  "model_ready_ranges": {
+    "train": {
+      "n": 3763,
+      "start": "2004-07-27",
+      "end": "2019-03-29"
+    },
+    "validation": {
+      "n": 789,
+      "start": "2019-05-14",
+      "end": "2022-06-01"
+    },
+    "test": {
+      "n": 790,
+      "start": "2022-07-14",
+      "end": "2025-11-28"
+    }
+  },
+  "missing_per_feature": {
+    "ret_0": 3,
+    "ret_lag_1": 6,
+    "ret_lag_2": 9,
+    "ret_lag_5": 18,
+    "ret_lag_10": 29,
+    "ret_lag_20": 49,
+    "ret_lag_30": 69,
+    "vol_5": 15,
+    "vol_10": 27,
+    "vol_20": 47,
+    "vol_30": 67,
+    "rv_20": 47,
+    "downside_rv_20": 47,
+    "return_skew_20": 47,
+    "high_low_range": 0,
+    "atr_14": 33,
+    "volume_rel_20": 45,
+    "log_volume_change": 3,
+    "ma_ratio_20": 45,
+    "drawdown_30": 65
+  },
+  "top_absolute_correlation_scope": "train model_ready rows only",
+  "top_absolute_correlations": [
+    {
+      "feature_a": "vol_20",
+      "feature_b": "rv_20",
+      "abs_corr": 0.9971614498255955
+    },
+    {
+      "feature_a": "vol_20",
+      "feature_b": "vol_30",
+      "abs_corr": 0.952029457894964
+    },
+    {
+      "feature_a": "vol_30",
+      "feature_b": "rv_20",
+      "abs_corr": 0.9512959944272824
+    },
+    {
+      "feature_a": "rv_20",
+      "feature_b": "atr_14",
+      "abs_corr": 0.939450903835439
+    },
+    {
+      "feature_a": "vol_20",
+      "feature_b": "atr_14",
+      "abs_corr": 0.9349787452339969
+    },
+    {
+      "feature_a": "vol_30",
+      "feature_b": "atr_14",
+      "abs_corr": 0.9318660340222994
+    },
+    {
+      "feature_a": "vol_10",
+      "feature_b": "rv_20",
+      "abs_corr": 0.8911110546127204
+    },
+    {
+      "feature_a": "vol_10",
+      "feature_b": "vol_20",
+      "abs_corr": 0.8899563251449935
+    },
+    {
+      "feature_a": "vol_20",
+      "feature_b": "downside_rv_20",
+      "abs_corr": 0.8893834293429004
+    },
+    {
+      "feature_a": "rv_20",
+      "feature_b": "downside_rv_20",
+      "abs_corr": 0.8832891812097857
+    },
+    {
+      "feature_a": "vol_10",
+      "feature_b": "atr_14",
+      "abs_corr": 0.87304269699595
+    },
+    {
+      "feature_a": "vol_10",
+      "feature_b": "vol_30",
+      "abs_corr": 0.8474114897627173
+    }
+  ],
+  "target_spearman_train": {
+    "target_h1": {
+      "ret_0": 0.03759301448281286,
+      "ret_lag_1": 0.005603108599859419,
+      "ret_lag_2": 0.024312957901911705,
+      "ret_lag_5": 0.016182677400580405,
+      "ret_lag_10": 0.0333464157452544,
+      "ret_lag_20": 0.010548452856574733,
+      "ret_lag_30": 0.03381274658759079,
+      "vol_5": 0.20236782301958808,
+      "vol_10": 0.2557664289970357,
+      "vol_20": 0.28031064344808476,
+      "vol_30": 0.28104243524651445,
+      "rv_20": 0.2866216936401669,
+      "downside_rv_20": 0.21821865698533813,
+      "return_skew_20": 0.028142855554467976,
+      "high_low_range": 0.15129404147887188,
+      "atr_14": 0.2967381674375727,
+      "volume_rel_20": 0.011674518895554698,
+      "log_volume_change": 0.009946918636241675,
+      "ma_ratio_20": 0.01402590156619273,
+      "drawdown_30": 0.07735898032228672
+    },
+    "target_h30": {
+      "ret_0": 0.042383326368960306,
+      "ret_lag_1": 0.04769581100665003,
+      "ret_lag_2": 0.046512595787052975,
+      "ret_lag_5": 0.04680718911337705,
+      "ret_lag_10": 0.04560708901258666,
+      "ret_lag_20": 0.04243843534849169,
+      "ret_lag_30": 0.0313598561886763,
+      "vol_5": 0.5124729535413909,
+      "vol_10": 0.6103233073593695,
+      "vol_20": 0.6768349827149833,
+      "vol_30": 0.7014835267784864,
+      "rv_20": 0.6962179788075902,
+      "downside_rv_20": 0.513367657342178,
+      "return_skew_20": 0.02606922265586179,
+      "high_low_range": 0.5048534659101367,
+      "atr_14": 0.7390800838499085,
+      "volume_rel_20": 0.04118055465502757,
+      "log_volume_change": 0.009566732167489652,
+      "ma_ratio_20": 0.13062799049656526,
+      "drawdown_30": 0.11296149088282416
+    }
+  },
+  "leakage_checks": {
+    "Jumlah baris tetap 5.531": true,
+    "Tanggal unik": true,
+    "Tanggal terurut": true,
+    "ret_0 sama dengan log_return": true,
+    "ret_lag_1 sama dengan return sebelumnya per segmen": true,
+    "Tidak ada fitur yang sama dengan target": true,
+    "Tidak ada nilai tak hingga": true,
+    "feature_ready berarti semua fitur terisi": true,
+    "model_ready berarti target lengkap": true,
+    "model_ready berarti fitur siap": true,
+    "vol_20 sampel sama dengan hitungan manual": true
+  }
+}
